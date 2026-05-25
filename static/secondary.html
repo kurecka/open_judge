@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secondary Judge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    [x-cloak] { display: none !important; }
+    body { font-family: 'Inter', sans-serif; }
+    .row-hover-actions { opacity: 0; }
+    tr:hover .row-hover-actions { opacity: 1; }
+  </style>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+</head>
+<body class="h-screen flex flex-col overflow-hidden"
+      style="background:#f1f5f9; color:#0f172a;"
+      x-data="secondaryApp()" x-init="init()" x-cloak @click.window.once="_ensureAudio()">
+
+  <!-- Offline banner -->
+  <div x-show="!connected"
+       class="shrink-0 text-center py-1.5 text-xs font-semibold tracking-widest uppercase z-50"
+       style="background:#fef2f2; color:#dc2626; border-bottom:1px solid #fecaca;">
+    ⚠ Connection lost — reconnecting…
+  </div>
+
+  <!-- App header -->
+  <div class="shrink-0 flex items-center gap-4 px-6 py-3"
+       style="background:#ffffff; border-bottom:2px solid #e2e8f0;">
+    <div>
+      <div class="text-xs font-bold tracking-[0.2em] uppercase mb-0.5" style="color:#FBBF24;">
+        Secondary Judge
+      </div>
+      <h1 class="text-xl font-black tracking-tight leading-none" style="color:#0f172a;">
+        <span x-text="activeCompetition || 'No competition'"></span>
+      </h1>
+    </div>
+    <!-- Competition selector -->
+    <div x-show="competitions.length > 1" class="flex items-center gap-2">
+      <select @change="switchCompetition($event.target.value)"
+              class="rounded-lg px-3 py-1.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-yellow-400 cursor-pointer"
+              style="background:#f8fafc; border:1.5px solid #e2e8f0; color:#0f172a;">
+        <template x-for="comp in competitions" :key="comp">
+          <option :value="comp" :selected="comp === activeCompetition" x-text="comp"></option>
+        </template>
+      </select>
+    </div>
+    <div x-show="sessionActive" class="flex items-center gap-2 text-sm font-semibold ml-2"
+         style="color:#16a34a;">
+      <span class="w-2 h-2 rounded-full animate-pulse" style="background:#16a34a;"></span>
+      Session active
+    </div>
+    <button @click="fetch('/api/leaderboard/reload', {method:'POST'})"
+            title="Reload leaderboards"
+            class="ml-auto rounded-lg p-2 transition-colors"
+            style="color:#94a3b8; border:1px solid #e2e8f0;"
+            onmouseover="this.style.background='#f8fafc';this.style.color='#475569'"
+            onmouseout="this.style.background='transparent';this.style.color='#94a3b8'">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+      </svg>
+    </button>
+    <button @click="exportData()"
+            title="Export competition data"
+            class="rounded-lg p-2 transition-colors"
+            style="color:#94a3b8; border:1px solid #e2e8f0;"
+            onmouseover="this.style.background='#f8fafc';this.style.color='#475569'"
+            onmouseout="this.style.background='transparent';this.style.color='#94a3b8'">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4zm-5 16a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm3-10H5V5h10v4z"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Main layout -->
+  <div class="flex flex-1 overflow-hidden">
+
+    <!-- Left: Contestants list -->
+    <div class="w-64 shrink-0 flex flex-col overflow-hidden"
+         style="background:#ffffff; border-right:1px solid #e2e8f0;">
+      <div class="px-4 py-3 text-xs font-bold tracking-widest uppercase"
+           style="border-bottom:1px solid #e2e8f0; color:#94a3b8;">
+        Contestants
+      </div>
+      <div class="flex-1 overflow-y-auto">
+        <template x-for="c in contestants" :key="c.id">
+          <div @click="selectContestant(c)"
+               class="px-4 py-3 cursor-pointer border-l-2 transition-colors"
+               :style="disqualifiedIds.includes(c.id)
+                 ? 'background:#fff5f5; border-left-color:#fca5a5; opacity:0.7;'
+                 : selectedId === c.id
+                   ? 'background:#fffbeb; border-left-color:#FBBF24;'
+                   : activeContestantId === c.id
+                     ? 'background:#f0fdf4; border-left-color:#16a34a;'
+                     : 'border-left-color:transparent;'"
+               :class="!disqualifiedIds.includes(c.id) && !(selectedId === c.id) && !(activeContestantId === c.id) ? 'hover:bg-slate-50' : ''">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-semibold truncate text-sm"
+                     :style="disqualifiedIds.includes(c.id) ? 'color:#94a3b8; text-decoration:line-through;'
+                       : selectedId === c.id ? 'color:#92400e'
+                       : activeContestantId === c.id ? 'color:#166534'
+                       : 'color:#0f172a'"
+                     x-text="c.name"></div>
+                <div class="text-xs mt-0.5 truncate"
+                     :style="selectedId === c.id ? 'color:#d97706' : 'color:#94a3b8'"
+                     x-text="c.club ?? ''"></div>
+              </div>
+              <div class="shrink-0 flex flex-col items-end gap-1">
+                <span x-show="disqualifiedIds.includes(c.id)"
+                      class="text-xs px-1.5 py-0.5 rounded-full leading-none font-black"
+                      style="background:#fee2e2; color:#dc2626;">
+                  DQ
+                </span>
+                <span x-show="!disqualifiedIds.includes(c.id) && activeContestantId === c.id"
+                      class="text-xs px-1.5 py-0.5 rounded-full leading-none font-bold"
+                      style="background:#dcfce7; color:#166534;">
+                  LIVE
+                </span>
+                <span class="text-xs font-medium" style="color:#cbd5e1;"
+                      x-text="`${countMeasurements(c.id)} meas.`"></span>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <!-- Right: Measurements panel -->
+    <div class="flex-1 flex flex-col overflow-hidden" style="background:#f8fafc;">
+
+      <!-- Panel header -->
+      <div class="shrink-0 px-6 py-4 flex items-center gap-4"
+           style="background:#ffffff; border-bottom:1px solid #e2e8f0;">
+        <div>
+          <div class="font-black text-xl leading-tight"
+               style="color:#0f172a;"
+               x-text="selected ? selected.name : 'Select a contestant'"></div>
+          <div class="text-sm mt-0.5" style="color:#94a3b8;" x-text="selected?.club ?? ''"></div>
+        </div>
+        <div x-show="selected" class="ml-auto flex items-center gap-3">
+          <div x-show="sessionActive && activeContestantId === selected?.id"
+               class="flex items-center gap-2 text-sm font-bold"
+               style="color:#16a34a;">
+            <span class="w-2 h-2 rounded-full animate-pulse" style="background:#16a34a;"></span>
+            RECORDING
+          </div>
+          <button x-show="selected && activeContestantId !== selected?.id"
+                  @click="activateContestant(selected.id)"
+                  class="px-3 py-2 rounded-lg text-sm font-bold transition-colors"
+                  style="background:#f0fdf4; color:#16a34a; border:1px solid #bbf7d0;"
+                  onmouseover="this.style.background='#dcfce7'"
+                  onmouseout="this.style.background='#f0fdf4'">
+            Activate
+          </button>
+          <button x-show="selected && activeContestantId === selected?.id"
+                  @click="deactivateContestant()"
+                  class="px-3 py-2 rounded-lg text-sm font-bold transition-colors"
+                  style="background:#f1f5f9; color:#64748b; border:1px solid #e2e8f0;"
+                  onmouseover="this.style.background='#e2e8f0'"
+                  onmouseout="this.style.background='#f1f5f9'">
+            Deactivate
+          </button>
+          <button x-show="selected && !finalizedIds.includes(selected.id)"
+                  @click="finalizeContestant(selected.id)"
+                  class="px-3 py-2 rounded-lg text-sm font-bold transition-colors"
+                  style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe;"
+                  onmouseover="this.style.background='#dbeafe'"
+                  onmouseout="this.style.background='#eff6ff'">
+            Finalize
+          </button>
+          <button x-show="selected && finalizedIds.includes(selected.id)"
+                  @click="unfinalizeContestant(selected.id)"
+                  class="px-3 py-2 rounded-lg text-sm font-bold transition-colors"
+                  style="background:#f1f5f9; color:#64748b; border:1px solid #e2e8f0;"
+                  onmouseover="this.style.background='#e2e8f0'"
+                  onmouseout="this.style.background='#f1f5f9'">
+            Unfinalize
+          </button>
+          <button x-show="selected && !disqualifiedIds.includes(selected.id)"
+                  @click="disqualifyContestant(selected.id)"
+                  class="px-3 py-2 rounded-lg text-sm font-bold transition-colors"
+                  style="background:#fee2e2; color:#dc2626; border:1px solid #fecaca;"
+                  onmouseover="this.style.background='#fecaca'"
+                  onmouseout="this.style.background='#fee2e2'">
+            DQ
+          </button>
+          <button x-show="selected && disqualifiedIds.includes(selected.id)"
+                  @click="undisqualifyContestant(selected.id)"
+                  class="px-3 py-2 rounded-lg text-sm font-bold transition-colors"
+                  style="background:#f0fdf4; color:#16a34a; border:1px solid #bbf7d0;"
+                  onmouseover="this.style.background='#dcfce7'"
+                  onmouseout="this.style.background='#f0fdf4'">
+            Undo DQ
+          </button>
+          <button @click="openAdd()"
+                  class="px-4 py-2 rounded-lg text-sm font-bold transition-colors"
+                  style="background:#FBBF24; color:#1c1917;"
+                  onmouseover="this.style.background='#F59E0B'"
+                  onmouseout="this.style.background='#FBBF24'">
+            + Add
+          </button>
+        </div>
+      </div>
+
+      <!-- Measurements table -->
+      <div class="flex-1 overflow-y-auto p-6" x-show="selected">
+        <div x-show="selectedMeasurements.length === 0"
+             class="flex items-center justify-center h-40 text-sm font-semibold tracking-widest uppercase"
+             style="color:#cbd5e1;">
+          No measurements yet
+        </div>
+        <table class="w-full text-sm" x-show="selectedMeasurements.length > 0">
+          <thead>
+            <tr class="text-xs font-bold tracking-widest uppercase text-left"
+                style="color:#94a3b8; border-bottom:2px solid #e2e8f0;">
+              <th class="pb-3 pr-4 w-8">#</th>
+              <th class="pb-3 pr-6">Time</th>
+              <th class="pb-3 pr-6">Label</th>
+              <th class="pb-3 pr-4">Status</th>
+              <th class="pb-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <template x-for="(m, i) in selectedMeasurements" :key="m.id">
+              <tr class="group border-b" :class="m.deleted ? 'opacity-40' : ''"
+                  style="border-bottom-color:#f1f5f9;">
+                <td class="py-3 pr-4 tabular-nums font-medium" style="color:#94a3b8;"
+                    x-text="i + 1"></td>
+                <td class="py-3 pr-6 font-mono tabular-nums font-semibold"
+                    :style="m.deleted ? 'text-decoration:line-through; color:#94a3b8;' : 'color:#d97706;'"
+                    x-text="formatTime(m.time_offset_ms)"></td>
+                <td class="py-3 pr-6 font-medium"
+                    :style="m.deleted ? 'text-decoration:line-through; color:#94a3b8;' : 'color:#0f172a;'"
+                    x-text="m.label"></td>
+                <td class="py-3 pr-4">
+                  <span x-show="m.deleted"
+                        class="text-xs px-2 py-0.5 rounded-full font-semibold"
+                        style="background:#fef2f2; color:#dc2626;">
+                    deleted
+                  </span>
+                </td>
+                <td class="py-3">
+                  <div class="row-hover-actions flex gap-2 transition-opacity">
+                    <button x-show="!m.deleted"
+                            @click="openEdit(m)"
+                            class="px-2 py-1 rounded-lg text-xs font-semibold transition-colors"
+                            style="background:#f1f5f9; color:#475569; border:1px solid #e2e8f0;"
+                            onmouseover="this.style.background='#e2e8f0'"
+                            onmouseout="this.style.background='#f1f5f9'">
+                      Edit
+                    </button>
+                    <button x-show="!m.deleted"
+                            @click="deleteMeasurement(m.id)"
+                            class="px-2 py-1 rounded-lg text-xs font-semibold transition-colors"
+                            style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca;"
+                            onmouseover="this.style.background='#fee2e2'"
+                            onmouseout="this.style.background='#fef2f2'">
+                      Delete
+                    </button>
+                    <button x-show="m.deleted"
+                            @click="restoreMeasurement(m.id)"
+                            class="px-2 py-1 rounded-lg text-xs font-semibold transition-colors"
+                            style="background:#f0fdf4; color:#16a34a; border:1px solid #bbf7d0;"
+                            onmouseover="this.style.background='#dcfce7'"
+                            onmouseout="this.style.background='#f0fdf4'">
+                      Restore
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Placeholder -->
+      <div x-show="!selected"
+           class="flex-1 flex items-center justify-center text-sm font-semibold tracking-widest uppercase"
+           style="color:#cbd5e1;">
+        ← Select a contestant
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit / Add modal -->
+  <div x-show="modal.open"
+       x-transition.opacity
+       class="fixed inset-0 flex items-center justify-center z-50 p-4"
+       style="background:rgba(15,23,42,0.4);"
+       @click.self="modal.open = false">
+    <div class="rounded-2xl p-6 w-full max-w-sm"
+         style="background:#ffffff; box-shadow:0 20px 60px rgba(15,23,42,0.15);"
+         @click.stop>
+      <h3 class="text-xl font-black mb-5" style="color:#0f172a;"
+          x-text="modal.isNew ? 'Add Measurement' : 'Edit Measurement'"></h3>
+
+      <div class="flex flex-col gap-4">
+
+        <!-- Contestant selector (add only) -->
+        <div x-show="modal.isNew">
+          <label class="text-xs font-bold tracking-widest uppercase block mb-1.5"
+                 style="color:#94a3b8;">Contestant</label>
+          <select x-model="modal.contestantId"
+                  class="w-full rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:ring-2"
+                  style="background:#f8fafc; border:1.5px solid #e2e8f0; color:#0f172a; focus-ring-color:#0ea5e9;">
+            <template x-for="c in contestants" :key="c.id">
+              <option :value="c.id" x-text="c.name"></option>
+            </template>
+          </select>
+        </div>
+
+        <!-- Label -->
+        <div>
+          <label class="text-xs font-bold tracking-widest uppercase block mb-1.5"
+                 style="color:#94a3b8;">Label</label>
+          <div x-show="config.measurement_buttons.length > 0"
+               class="flex flex-wrap gap-2 mb-2">
+            <template x-for="btn in config.measurement_buttons" :key="btn.id">
+              <button @click="modal.label = btn.label"
+                      class="text-xs px-3 py-1.5 rounded-lg font-semibold border transition-colors"
+                      :style="modal.label === btn.label
+                        ? 'background:#FBBF24; border-color:#F59E0B; color:#1c1917;'
+                        : 'background:#f8fafc; border-color:#e2e8f0; color:#64748b;'"
+                      x-text="btn.label">
+              </button>
+            </template>
+          </div>
+          <input x-model="modal.label" type="text" placeholder="Custom label…" autocomplete="off"
+                 class="w-full rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                 style="background:#f8fafc; border:1.5px solid #e2e8f0; color:#0f172a;">
+        </div>
+
+        <!-- Time -->
+        <div>
+          <label class="text-xs font-bold tracking-widest uppercase block mb-1.5"
+                 style="color:#94a3b8;">Time (seconds from start)</label>
+          <input x-model="modal.timeSeconds" type="number" step="0.1" min="0"
+                 class="w-full rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                 style="background:#f8fafc; border:1.5px solid #e2e8f0; color:#0f172a;">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 mt-6">
+        <button @click="saveModal()"
+                :disabled="!modal.label"
+                class="rounded-xl py-3 font-bold text-sm transition-colors"
+                :style="modal.label
+                  ? 'background:#FBBF24; color:#1c1917;'
+                  : 'background:#f1f5f9; color:#cbd5e1; cursor:not-allowed;'"
+                x-text="modal.isNew ? 'Add' : 'Save'">
+        </button>
+        <button @click="modal.open = false"
+                class="rounded-xl py-3 font-bold text-sm transition-colors"
+                style="background:#f1f5f9; color:#64748b; border:1px solid #e2e8f0;"
+                onmouseover="this.style.background='#e2e8f0'"
+                onmouseout="this.style.background='#f1f5f9'">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+<script>
+function secondaryApp() {
+  return {
+    contestants: [],
+    measurements: [],
+    config: { measurement_buttons: [] },
+    competitions: [],
+    activeCompetition: '',
+    activeContestantId: null,
+    disqualifiedIds: [],
+    finalizedIds: [],
+    sessionActive: false,
+    selectedId: null,
+    connected: false,
+    ws: null,
+    modal: {
+      open: false, isNew: false, id: null,
+      contestantId: null, label: '', timeSeconds: 0,
+    },
+
+    get selected() {
+      return this.contestants.find(c => c.id === this.selectedId) ?? null;
+    },
+
+    get selectedMeasurements() {
+      if (!this.selectedId) return [];
+      return this.measurements.filter(m => m.contestant_id === this.selectedId);
+    },
+
+    countMeasurements(id) {
+      return this.measurements.filter(m => m.contestant_id === id && !m.deleted).length;
+    },
+
+    async init() {
+      const [cfgRes, stateRes, cRes, compRes] = await Promise.all([
+        fetch('/api/config'),
+        fetch('/api/state'),
+        fetch('/api/contestants'),
+        fetch('/api/competitions'),
+      ]);
+      this.config = await cfgRes.json();
+      const state = await stateRes.json();
+      this.measurements = state.measurements ?? [];
+      this.contestants = await cRes.json();
+      this.activeContestantId = state.active_contestant_id;
+      this.disqualifiedIds = state.disqualified_ids ?? [];
+      this.finalizedIds = state.finalized_ids ?? [];
+      this.sessionActive = !!state.active_session;
+      this.activeCompetition = state.active_competition ?? '';
+      const compData = await compRes.json();
+      this.competitions = compData.competitions ?? [];
+      if (this.activeContestantId) this.selectedId = this.activeContestantId;
+      if (!this.ws) this.connectWS();
+    },
+
+    async switchCompetition(name) {
+      await fetch(`/api/competitions/${encodeURIComponent(name)}/activate`, { method: 'POST' });
+    },
+
+    async activateContestant(id) {
+      await fetch(`/api/contestant/${id}/activate`, { method: 'POST' });
+      this.activeContestantId = id;
+    },
+
+    async deactivateContestant() {
+      await fetch('/api/contestant/deactivate', { method: 'POST' });
+      this.activeContestantId = null;
+    },
+
+    connectWS() {
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      this.ws = new WebSocket(`${proto}//${location.host}/ws`);
+      this.ws.onopen = () => { this.connected = true; };
+      this.ws.onclose = () => {
+        this.connected = false;
+        setTimeout(() => this.connectWS(), 2000);
+      };
+      this.ws.onmessage = e => this.handleWS(JSON.parse(e.data));
+    },
+
+    _audioCtx: null,
+    _ensureAudio() {
+      try {
+        if (!this._audioCtx)
+          this._audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const ctx = this._audioCtx;
+        const buf = ctx.createBuffer(1, 1, ctx.sampleRate);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        src.start(0);
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      } catch(e) { return null; }
+    },
+    _tick() {
+      try {
+        const ctx = this._ensureAudio(); if (!ctx) return;
+        const t = ctx.currentTime;
+        [[440, 0.40], [880, 0.18], [1320, 0.08]].forEach(([freq, vol]) => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.type = 'sine'; osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0, t);
+          gain.gain.linearRampToValueAtTime(vol, t + 0.005);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+          osc.start(t); osc.stop(t + 0.16);
+        });
+      } catch(e) {}
+    },
+    _go() {
+      try {
+        const ctx = this._ensureAudio(); if (!ctx) return;
+        const t = ctx.currentTime;
+        [[880, 0.40], [1320, 0.22], [1760, 0.12]].forEach(([freq, vol]) => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.type = 'sine'; osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0, t);
+          gain.gain.linearRampToValueAtTime(vol, t + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+          osc.start(t); osc.stop(t + 0.56);
+        });
+      } catch(e) {}
+    },
+    _ding() {
+      try {
+        const ctx = this._ensureAudio(); if (!ctx) return;
+        const t = ctx.currentTime;
+        [[1046, 0.45], [2093, 0.15]].forEach(([freq, vol]) => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.type = 'triangle'; osc.frequency.value = freq;
+          gain.gain.setValueAtTime(vol, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+          osc.start(t); osc.stop(t + 0.51);
+        });
+      } catch(e) {}
+    },
+
+    handleWS(msg) {
+      if (msg.type === 'countdown_start') {
+        let n = 3;
+        this._tick();
+        const t = setInterval(() => {
+          n--;
+          if (n > 0) { this._tick(); }
+          else { clearInterval(t); this._go(); }
+        }, 1000);
+      } else if (msg.type === 'measurement_added') {
+        this._ding();
+        if (!this.measurements.find(m => m.id === msg.measurement.id))
+          this.measurements.push(msg.measurement);
+      } else if (msg.type === 'measurement_updated') {
+        const idx = this.measurements.findIndex(m => m.id === msg.measurement.id);
+        if (idx >= 0) this.measurements[idx] = { ...msg.measurement };
+      } else if (msg.type === 'contestant_changed') {
+        this.activeContestantId = msg.contestant_id;
+        if (msg.session_stopped) this.sessionActive = false;
+        this.selectedId = msg.contestant_id;
+      } else if (msg.type === 'session_started') {
+        this.sessionActive = true;
+      } else if (msg.type === 'session_stopped') {
+        this.sessionActive = false;
+      } else if (msg.type === 'contestant_finalized') {
+        if (msg.finalized) {
+          if (!this.finalizedIds.includes(msg.contestant_id))
+            this.finalizedIds = [...this.finalizedIds, msg.contestant_id];
+        } else {
+          this.finalizedIds = this.finalizedIds.filter(id => id !== msg.contestant_id);
+        }
+      } else if (msg.type === 'contestant_disqualified') {
+        if (msg.disqualified) {
+          if (!this.disqualifiedIds.includes(msg.contestant_id))
+            this.disqualifiedIds = [...this.disqualifiedIds, msg.contestant_id];
+        } else {
+          this.disqualifiedIds = this.disqualifiedIds.filter(id => id !== msg.contestant_id);
+        }
+      } else if (msg.type === 'competition_changed') {
+        this.activeCompetition = msg.competition;
+        this.init();
+      }
+    },
+
+    formatTime(ms) {
+      if (ms < 0) ms = 0;
+      const t = Math.floor(ms / 100);
+      const tenths = t % 10;
+      const s = Math.floor(t / 10);
+      const sec = s % 60;
+      const min = Math.floor(s / 60);
+      return `${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}.${tenths}`;
+    },
+
+    selectContestant(c) { this.selectedId = c.id; },
+
+    openEdit(m) {
+      this.modal = {
+        open: true, isNew: false, id: m.id,
+        contestantId: m.contestant_id,
+        label: m.label,
+        timeSeconds: (m.time_offset_ms / 1000).toFixed(1),
+      };
+    },
+
+    openAdd() {
+      this._ensureAudio();
+      this.modal = {
+        open: true, isNew: true, id: null,
+        contestantId: this.selectedId ?? this.contestants[0]?.id,
+        label: '',
+        timeSeconds: 0,
+      };
+    },
+
+    async saveModal() {
+      const { id, isNew, contestantId, label, timeSeconds } = this.modal;
+      if (!label) return;
+      const time_offset_ms = Math.round(parseFloat(timeSeconds) * 1000);
+      if (isNew) {
+        const res = await fetch('/api/measurements', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contestant_id: contestantId, label, time_offset_ms }),
+        });
+        const m = await res.json();
+        if (!this.measurements.find(x => x.id === m.id))
+          this.measurements.push(m);
+      } else {
+        const res = await fetch(`/api/measurements/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ label, time_offset_ms }),
+        });
+        const updated = await res.json();
+        const idx = this.measurements.findIndex(m => m.id === id);
+        if (idx >= 0) this.measurements[idx] = { ...updated };
+      }
+      this.modal.open = false;
+    },
+
+    async deleteMeasurement(id) {
+      await fetch(`/api/measurements/${id}`, { method: 'DELETE' });
+      const idx = this.measurements.findIndex(m => m.id === id);
+      if (idx >= 0) this.measurements[idx] = { ...this.measurements[idx], deleted: true };
+    },
+
+    async restoreMeasurement(id) {
+      await fetch(`/api/measurements/${id}/restore`, { method: 'POST' });
+      const idx = this.measurements.findIndex(m => m.id === id);
+      if (idx >= 0) this.measurements[idx] = { ...this.measurements[idx], deleted: false };
+    },
+
+    async disqualifyContestant(id) {
+      await fetch(`/api/contestant/${id}/disqualify`, { method: 'POST' });
+      if (!this.disqualifiedIds.includes(id))
+        this.disqualifiedIds = [...this.disqualifiedIds, id];
+    },
+
+    async undisqualifyContestant(id) {
+      await fetch(`/api/contestant/${id}/undisqualify`, { method: 'POST' });
+      this.disqualifiedIds = this.disqualifiedIds.filter(x => x !== id);
+    },
+
+    async finalizeContestant(id) {
+      await fetch(`/api/contestant/${id}/finalize`, { method: 'POST' });
+      if (!this.finalizedIds.includes(id)) this.finalizedIds = [...this.finalizedIds, id];
+    },
+
+    async unfinalizeContestant(id) {
+      await fetch(`/api/contestant/${id}/unfinalize`, { method: 'POST' });
+      this.finalizedIds = this.finalizedIds.filter(x => x !== id);
+    },
+
+    async exportData() {
+      const [stateRes, cRes, cfgRes] = await Promise.all([
+        fetch('/api/state'), fetch('/api/contestants'), fetch('/api/config'),
+      ]);
+      const state = await stateRes.json();
+      const contestants = await cRes.json();
+      const config = await cfgRes.json();
+      const payload = { competition: this.activeCompetition, config, contestants,
+                        measurements: state.measurements, disqualified_ids: state.disqualified_ids };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${this.activeCompetition || 'export'}.json`;
+      a.click();
+    },
+  };
+}
+</script>
+</body>
+</html>

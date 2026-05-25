@@ -1,0 +1,9 @@
+{
+  "Name": "MČR 2026 Speed",
+  "measurement_buttons": [
+     { "id": "Time", "label": "Time", "points": 0, "display": "time" },
+     { "id": "Time2", "label": "Time2", "points": 0, "display": "time" },
+     { "id": "Keep", "label": "Keep", "points": 0, "display": "checkbox" },
+     { "id": "Skip", "label": "Skip", "points": 0, "display": "checkbox" }
+  ]
+}

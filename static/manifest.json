@@ -1,0 +1,9 @@
+{
+  "name": "Parkour Judge",
+  "short_name": "Judge",
+  "start_url": "/judge",
+  "display": "fullscreen",
+  "background_color": "#1e2128",
+  "theme_color": "#1e2128",
+  "icons": []
+}

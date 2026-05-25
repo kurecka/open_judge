@@ -1,0 +1,10 @@
+{
+  "Name": "MČR 2026 Style",
+  "measurement_buttons": [
+    { "id": "1", "label": "Task 1", "points": 1, "display": "checkbox" },
+    { "id": "2", "label": "Task 2", "points": 1, "display": "checkbox" },
+    { "id": "3", "label": "Task 3", "points": 1, "display": "checkbox" },
+    { "id": "4", "label": "Task 4", "points": 1, "display": "checkbox" },
+    { "id": "F", "label": "Flow", "points": 1, "display": "checkbox" }
+  ]
+}

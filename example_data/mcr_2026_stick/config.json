@@ -1,0 +1,9 @@
+{
+  "Name": "MČR 2026 Stick",
+  "measurement_buttons": [
+     { "id": "Y1", "label": "Y1", "points": 0, "display": "checkbox" },
+     { "id": "N1", "label": "N1", "points": 0, "display": "checkbox" },
+     { "id": "Y2", "label": "Y2", "points": 0, "display": "checkbox" },
+     { "id": "N2", "label": "N2", "points": 0, "display": "checkbox" }
+  ]
+}

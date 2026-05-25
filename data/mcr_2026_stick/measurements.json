@@ -1,0 +1,88 @@
+{
+  "measurements": [
+    {
+      "id": "d2acabd0-642f-4973-8723-22e77bb244f7",
+      "contestant_id": "1",
+      "label": "N1",
+      "time_offset_ms": 0,
+      "created_at": "2026-05-25T17:59:21.952894+00:00",
+      "deleted": false
+    },
+    {
+      "id": "af536ac9-b6ee-4db0-9b35-9025a97a09d3",
+      "contestant_id": "3",
+      "label": "N1",
+      "time_offset_ms": 0,
+      "created_at": "2026-05-25T17:59:51.215163+00:00",
+      "deleted": false
+    },
+    {
+      "id": "67dca9e7-8b39-4a71-b9e7-e358623edb70",
+      "contestant_id": "4",
+      "label": "N2",
+      "time_offset_ms": 0,
+      "created_at": "2026-05-25T18:00:01.851509+00:00",
+      "deleted": false
+    },
+    {
+      "id": "e6772ca1-0f78-455d-8191-7cf9227aa5d6",
+      "contestant_id": "4",
+      "label": "N1",
+      "time_offset_ms": 0,
+      "created_at": "2026-05-25T18:00:04.432049+00:00",
+      "deleted": false
+    },
+    {
+      "id": "9819fa50-eb5d-42c6-8411-5ed18addafdc",
+      "contestant_id": "4",
+      "label": "N2",
+      "time_offset_ms": 0,
+      "created_at": "2026-05-25T18:00:11.440021+00:00",
+      "deleted": false
+    },
+    {
+      "id": "f2c17b51-789f-4595-95a2-3398bea63f40",
+      "contestant_id": "6",
+      "label": "N1",
+      "time_offset_ms": 0,
+      "created_at": "2026-05-25T18:00:18.123479+00:00",
+      "deleted": false
+    },
+    {
+      "id": "2e087f80-0d50-4cb1-84ee-7323eaf5cdd5",
+      "contestant_id": "5",
+      "label": "Y1",
+      "time_offset_ms": 0,
+      "created_at": "2026-05-25T18:04:17.128249+00:00",
+      "deleted": false
+    },
+    {
+      "id": "07d73bdd-dd7f-4f54-9f70-f208f0b4ae28",
+      "contestant_id": "5",
+      "label": "N1",
+      "time_offset_ms": 0,
+      "created_at": "2026-05-25T18:04:17.367785+00:00",
+      "deleted": false
+    },
+    {
+      "id": "4ffa3954-08a9-4a8a-a003-6d32b98066eb",
+      "contestant_id": "5",
+      "label": "Y2",
+      "time_offset_ms": 0,
+      "created_at": "2026-05-25T18:04:17.869066+00:00",
+      "deleted": false
+    },
+    {
+      "id": "7596d250-79de-463d-be1e-744d001452bd",
+      "contestant_id": "6",
+      "label": "Y2",
+      "time_offset_ms": 0,
+      "created_at": "2026-05-25T18:04:24.647887+00:00",
+      "deleted": false
+    }
+  ],
+  "active_contestant_id": "6",
+  "active_session": null,
+  "disqualified_ids": [],
+  "finalized_ids": []
+}

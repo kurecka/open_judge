@@ -1,0 +1,224 @@
+{
+  "measurements": [
+    {
+      "id": "b72da620-fd84-4b4d-a612-f3e6bc487148",
+      "contestant_id": "2",
+      "label": "Time",
+      "time_offset_ms": 6222,
+      "created_at": "2026-05-25T17:14:52.022390+00:00",
+      "deleted": true
+    },
+    {
+      "id": "798a827f-e7ec-4df8-9f84-995eab056797",
+      "contestant_id": "2",
+      "label": "Time",
+      "time_offset_ms": 8993,
+      "created_at": "2026-05-25T17:14:54.827247+00:00",
+      "deleted": true
+    },
+    {
+      "id": "17324e5b-9c55-4260-b909-876304c68960",
+      "contestant_id": "2",
+      "label": "Time",
+      "time_offset_ms": 0,
+      "created_at": "2026-05-25T17:15:06.871046+00:00",
+      "deleted": true
+    },
+    {
+      "id": "5e075a30-a0d8-47f5-9594-88a24577120d",
+      "contestant_id": "2",
+      "label": "Time",
+      "time_offset_ms": 3523,
+      "created_at": "2026-05-25T17:15:29.143018+00:00",
+      "deleted": true
+    },
+    {
+      "id": "ba929d8a-6570-4fc4-b822-c9226d9c2f17",
+      "contestant_id": "2",
+      "label": "Time",
+      "time_offset_ms": 4656,
+      "created_at": "2026-05-25T17:15:30.336644+00:00",
+      "deleted": true
+    },
+    {
+      "id": "87674177-e30d-41fc-b975-51b657ff8a52",
+      "contestant_id": "2",
+      "label": "Time",
+      "time_offset_ms": 5557,
+      "created_at": "2026-05-25T17:15:31.177349+00:00",
+      "deleted": true
+    },
+    {
+      "id": "34e36a2e-41d2-448a-8c1c-574b3a384ddc",
+      "contestant_id": "2",
+      "label": "Time",
+      "time_offset_ms": 6190,
+      "created_at": "2026-05-25T17:15:31.872212+00:00",
+      "deleted": true
+    },
+    {
+      "id": "43b5f620-9c46-4681-b79a-7e8d92db9de7",
+      "contestant_id": "2",
+      "label": "Time",
+      "time_offset_ms": 10281,
+      "created_at": "2026-05-25T17:15:35.965836+00:00",
+      "deleted": true
+    },
+    {
+      "id": "532242a8-54e9-429d-befd-46bc65d00bd9",
+      "contestant_id": "2",
+      "label": "Time",
+      "time_offset_ms": 1322,
+      "created_at": "2026-05-25T17:15:50.905619+00:00",
+      "deleted": true
+    },
+    {
+      "id": "c7be05e6-15e1-4b1f-b417-96fa9a6a9130",
+      "contestant_id": "6",
+      "label": "Time",
+      "time_offset_ms": 13771,
+      "created_at": "2026-05-25T17:16:38.397002+00:00",
+      "deleted": true
+    },
+    {
+      "id": "8b353354-e365-4b93-b7ab-c8d3bf5857c0",
+      "contestant_id": "3",
+      "label": "Time",
+      "time_offset_ms": 9522,
+      "created_at": "2026-05-25T17:19:04.242667+00:00",
+      "deleted": false
+    },
+    {
+      "id": "c0bcc3e8-e35f-4bc3-9fc3-2576aa1e4fa1",
+      "contestant_id": "1",
+      "label": "Time",
+      "time_offset_ms": 8824,
+      "created_at": "2026-05-25T17:19:36.860513+00:00",
+      "deleted": false
+    },
+    {
+      "id": "a24ed69d-2e8f-4c21-8ae0-b93934e95e8d",
+      "contestant_id": "3",
+      "label": "Time",
+      "time_offset_ms": 8595,
+      "created_at": "2026-05-25T17:20:46.570640+00:00",
+      "deleted": false
+    },
+    {
+      "id": "229161ca-02fa-4a93-8804-0b2081ad7780",
+      "contestant_id": "3",
+      "label": "Time",
+      "time_offset_ms": 9228,
+      "created_at": "2026-05-25T17:20:47.164670+00:00",
+      "deleted": false
+    },
+    {
+      "id": "d45aec98-8e91-481e-865b-8acad94c9274",
+      "contestant_id": "7",
+      "label": "Time",
+      "time_offset_ms": 10966,
+      "created_at": "2026-05-25T17:21:24.598458+00:00",
+      "deleted": false
+    },
+    {
+      "id": "57a1356e-552f-48ab-a45a-1c635c013932",
+      "contestant_id": "6",
+      "label": "Time",
+      "time_offset_ms": 9701,
+      "created_at": "2026-05-25T17:22:25.787026+00:00",
+      "deleted": false
+    },
+    {
+      "id": "eb2badd2-774f-4d8c-bdb4-75bf0f424299",
+      "contestant_id": "4",
+      "label": "Time",
+      "time_offset_ms": 10856,
+      "created_at": "2026-05-25T17:23:07.265554+00:00",
+      "deleted": false
+    },
+    {
+      "id": "8c803bb5-0a4b-4c05-8e10-928263095b6e",
+      "contestant_id": "2",
+      "label": "Time2",
+      "time_offset_ms": 13116,
+      "created_at": "2026-05-25T17:32:20.544829+00:00",
+      "deleted": false
+    },
+    {
+      "id": "ff6b1c01-5a49-40c2-8fe6-f26e6551faae",
+      "contestant_id": "7",
+      "label": "Time",
+      "time_offset_ms": 17800,
+      "created_at": "2026-05-25T17:33:52.151516+00:00",
+      "deleted": false
+    },
+    {
+      "id": "ec77f025-797f-43bb-9e04-df83547e0c61",
+      "contestant_id": "4",
+      "label": "Time2",
+      "time_offset_ms": 12843,
+      "created_at": "2026-05-25T17:34:30.413488+00:00",
+      "deleted": false
+    },
+    {
+      "id": "b570f0a0-fefc-4382-9a34-e95bf393a9b3",
+      "contestant_id": "3",
+      "label": "Time2",
+      "time_offset_ms": 13029,
+      "created_at": "2026-05-25T17:35:18.927308+00:00",
+      "deleted": false
+    },
+    {
+      "id": "8c940f13-abdb-4227-9369-4dd93cafaf1f",
+      "contestant_id": "2",
+      "label": "Time2",
+      "time_offset_ms": 12364,
+      "created_at": "2026-05-25T17:36:55.116684+00:00",
+      "deleted": false
+    },
+    {
+      "id": "71a187a0-73d3-4135-97fc-a368a6a1e5df",
+      "contestant_id": "4",
+      "label": "Time2",
+      "time_offset_ms": 11985,
+      "created_at": "2026-05-25T17:37:48.122979+00:00",
+      "deleted": false
+    },
+    {
+      "id": "bcbd21a5-0d0b-4b2b-9879-68a4d0d8f8f1",
+      "contestant_id": "1",
+      "label": "Time2",
+      "time_offset_ms": 10215,
+      "created_at": "2026-05-25T17:38:43.647278+00:00",
+      "deleted": false
+    },
+    {
+      "id": "d5e266ca-8508-4b5f-a077-941eefe3c29a",
+      "contestant_id": "3",
+      "label": "Time2",
+      "time_offset_ms": 12533,
+      "created_at": "2026-05-25T17:39:12.139383+00:00",
+      "deleted": false
+    },
+    {
+      "id": "58f67f4a-4e96-496c-9657-47b255b9cc72",
+      "contestant_id": "6",
+      "label": "Time2",
+      "time_offset_ms": 14956,
+      "created_at": "2026-05-25T17:39:57.572898+00:00",
+      "deleted": false
+    },
+    {
+      "id": "15353229-378b-4c84-97ae-b950bbab5d4d",
+      "contestant_id": "7",
+      "label": "Time2",
+      "time_offset_ms": 10961,
+      "created_at": "2026-05-25T17:40:46.895578+00:00",
+      "deleted": false
+    }
+  ],
+  "active_contestant_id": "7",
+  "active_session": null,
+  "disqualified_ids": [],
+  "finalized_ids": []
+}

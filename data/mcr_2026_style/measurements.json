@@ -1,0 +1,140 @@
+{
+  "measurements": [
+    {
+      "id": "999da0dc-54de-464f-b559-cb12b1524c25",
+      "contestant_id": "1",
+      "label": "Task 1",
+      "time_offset_ms": 2230,
+      "created_at": "2026-05-25T16:30:19.459198+00:00",
+      "deleted": false
+    },
+    {
+      "id": "e522558b-f8b2-4231-8d01-2589a7a82030",
+      "contestant_id": "1",
+      "label": "Task 4",
+      "time_offset_ms": 3849,
+      "created_at": "2026-05-25T16:30:21.144103+00:00",
+      "deleted": false
+    },
+    {
+      "id": "a40ad757-2fbc-4c1d-8095-4a4bdb3ab419",
+      "contestant_id": "1",
+      "label": "Flow",
+      "time_offset_ms": 5368,
+      "created_at": "2026-05-25T16:30:22.692498+00:00",
+      "deleted": false
+    },
+    {
+      "id": "4ccc5833-ab58-43a5-a762-559711613404",
+      "contestant_id": "5",
+      "label": "Task 1",
+      "time_offset_ms": 2784,
+      "created_at": "2026-05-25T16:30:54.100001+00:00",
+      "deleted": false
+    },
+    {
+      "id": "39df9dd4-7aab-49f0-bda3-4f2a69b4d9a3",
+      "contestant_id": "5",
+      "label": "Task 3",
+      "time_offset_ms": 3937,
+      "created_at": "2026-05-25T16:30:55.229313+00:00",
+      "deleted": false
+    },
+    {
+      "id": "9f1dee61-76f8-4b9d-86c2-dbcdfc5ea6ae",
+      "contestant_id": "5",
+      "label": "Task 2",
+      "time_offset_ms": 4971,
+      "created_at": "2026-05-25T16:30:56.350325+00:00",
+      "deleted": false
+    },
+    {
+      "id": "f63577e4-6614-4929-b01d-af0fe88215e4",
+      "contestant_id": "2",
+      "label": "Task 3",
+      "time_offset_ms": 1277,
+      "created_at": "2026-05-25T16:34:05.130396+00:00",
+      "deleted": false
+    },
+    {
+      "id": "f8098bbf-6a85-45e2-9a3f-e4f58e607348",
+      "contestant_id": "2",
+      "label": "Task 4",
+      "time_offset_ms": 2443,
+      "created_at": "2026-05-25T16:34:06.276374+00:00",
+      "deleted": false
+    },
+    {
+      "id": "e98003ad-2178-4164-9edd-12eff62c3bfc",
+      "contestant_id": "2",
+      "label": "Task 3",
+      "time_offset_ms": 3577,
+      "created_at": "2026-05-25T16:34:07.399861+00:00",
+      "deleted": false
+    },
+    {
+      "id": "02df075f-0f96-41ee-a459-41eebcfa5957",
+      "contestant_id": "1",
+      "label": "Task 2",
+      "time_offset_ms": 2089,
+      "created_at": "2026-05-25T16:41:32.335380+00:00",
+      "deleted": false
+    },
+    {
+      "id": "8897a4e6-ed20-47b0-99cf-4d5e4db3ce35",
+      "contestant_id": "1",
+      "label": "Task 3",
+      "time_offset_ms": 2854,
+      "created_at": "2026-05-25T16:41:32.987477+00:00",
+      "deleted": false
+    },
+    {
+      "id": "e9e84ef8-fd27-49d5-997f-a6007f8c2c42",
+      "contestant_id": "3",
+      "label": "Task 1",
+      "time_offset_ms": 0,
+      "created_at": "2026-05-25T16:41:49.875414+00:00",
+      "deleted": false
+    },
+    {
+      "id": "c83eb71f-1eba-49f4-8e13-83581a3915cf",
+      "contestant_id": "3",
+      "label": "Task 4",
+      "time_offset_ms": 0,
+      "created_at": "2026-05-25T16:41:50.755228+00:00",
+      "deleted": false
+    },
+    {
+      "id": "da66c13a-2ae0-4e46-aeb8-b4b265fd1b53",
+      "contestant_id": "3",
+      "label": "Task 3",
+      "time_offset_ms": 0,
+      "created_at": "2026-05-25T16:41:51.473024+00:00",
+      "deleted": false
+    },
+    {
+      "id": "7b3bf054-fdc1-4117-831e-0fca335366dd",
+      "contestant_id": "3",
+      "label": "Task 1",
+      "time_offset_ms": 0,
+      "created_at": "2026-05-25T16:41:52.188048+00:00",
+      "deleted": false
+    },
+    {
+      "id": "99d672eb-2006-4a0d-a1f6-183103e4edbc",
+      "contestant_id": "3",
+      "label": "Task 3",
+      "time_offset_ms": 0,
+      "created_at": "2026-05-25T16:41:52.883046+00:00",
+      "deleted": false
+    }
+  ],
+  "active_contestant_id": "3",
+  "active_session": null,
+  "disqualified_ids": [
+    "6"
+  ],
+  "finalized_ids": [
+    "1"
+  ]
+}

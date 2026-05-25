@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Competition Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    [x-cloak] { display: none !important; }
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+</head>
+<body class="h-screen flex flex-col overflow-hidden"
+      style="background:#f1f5f9; color:#0f172a;"
+      x-data="competitionsApp()" x-init="init()" x-cloak>
+
+  <!-- Header -->
+  <div class="shrink-0 flex items-center gap-4 px-6 py-3"
+       style="background:#ffffff; border-bottom:2px solid #e2e8f0;">
+    <a href="/secondary"
+       class="flex items-center gap-1.5 text-sm font-semibold transition-colors"
+       style="color:#94a3b8;"
+       onmouseover="this.style.color='#0f172a'"
+       onmouseout="this.style.color='#94a3b8'">
+      ← Secondary Judge
+    </a>
+    <div style="width:1px; height:1.5rem; background:#e2e8f0;"></div>
+    <div>
+      <div class="text-xs font-bold tracking-[0.2em] uppercase mb-0.5" style="color:#FBBF24;">
+        Management
+      </div>
+      <h1 class="text-xl font-black tracking-tight leading-none" style="color:#0f172a;">
+        Competitions
+      </h1>
+    </div>
+    <div class="ml-auto">
+      <button @click="showNewComp = !showNewComp"
+              class="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold transition-colors"
+              style="background:#FBBF24; color:#1c1917;"
+              onmouseover="this.style.background='#F59E0B'"
+              onmouseout="this.style.background='#FBBF24'">
+        + New Competition
+      </button>
+    </div>
+  </div>
+
+  <!-- New competition bar -->
+  <div x-show="showNewComp"
+       x-transition
+       class="shrink-0 flex items-center gap-3 px-6 py-3"
+       style="background:#fffbeb; border-bottom:1px solid #fcd34d;">
+    <span class="text-sm font-bold" style="color:#92400e;">Competition name:</span>
+    <input x-model="newCompName"
+           @keydown.enter="createCompetition()"
+           @keydown.escape="showNewComp = false; newCompName = ''"
+           type="text" placeholder="e.g. nationals-2025" autofocus
+           class="rounded-lg px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-yellow-400"
+           style="background:#ffffff; border:1.5px solid #fcd34d; color:#0f172a; width:220px;">
+    <button @click="createCompetition()"
+            :disabled="!newCompName.trim()"
+            class="px-4 py-1.5 rounded-lg text-sm font-bold transition-colors"
+            :style="newCompName.trim()
+              ? 'background:#FBBF24; color:#1c1917;'
+              : 'background:#f1f5f9; color:#cbd5e1; cursor:not-allowed;'">
+      Create
+    </button>
+    <button @click="showNewComp = false; newCompName = ''"
+            class="px-3 py-1.5 rounded-lg text-sm font-semibold"
+            style="color:#94a3b8;">
+      Cancel
+    </button>
+    <span x-show="createError" class="text-sm font-semibold" style="color:#dc2626;" x-text="createError"></span>
+  </div>
+
+  <!-- Main layout -->
+  <div class="flex flex-1 overflow-hidden">
+
+    <!-- Left: Competition list -->
+    <div class="w-64 shrink-0 flex flex-col overflow-hidden"
+         style="background:#ffffff; border-right:1px solid #e2e8f0;">
+      <div class="px-4 py-3 text-xs font-bold tracking-widest uppercase"
+           style="border-bottom:1px solid #e2e8f0; color:#94a3b8;">
+        All Competitions
+      </div>
+      <div class="flex-1 overflow-y-auto">
+        <template x-for="comp in competitions" :key="comp">
+          <div @click="selectComp(comp)"
+               class="px-4 py-3 cursor-pointer border-l-2 transition-colors"
+               :style="selected === comp
+                 ? 'background:#fffbeb; border-left-color:#FBBF24;'
+                 : 'border-left-color:transparent;'"
+               :class="selected !== comp ? 'hover:bg-slate-50' : ''">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-sm truncate"
+                    :style="selected === comp ? 'color:#92400e' : 'color:#0f172a'"
+                    x-text="comp"></span>
+              <span x-show="comp === activeCompetition"
+                    class="text-xs font-black px-1.5 py-0.5 rounded-full shrink-0"
+                    style="background:#dcfce7; color:#166534;">
+                ACTIVE
+              </span>
+            </div>
+          </div>
+        </template>
+        <div x-show="competitions.length === 0"
+             class="px-4 py-6 text-sm text-center font-medium" style="color:#cbd5e1;">
+          No competitions yet
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Editor -->
+    <div class="flex-1 flex flex-col overflow-hidden" style="background:#f8fafc;">
+
+      <!-- No selection placeholder -->
+      <div x-show="!selected"
+           class="flex-1 flex items-center justify-center text-sm font-semibold tracking-widest uppercase"
+           style="color:#cbd5e1;">
+        ← Select a competition
+      </div>
+
+      <!-- Editor -->
+      <template x-if="selected">
+        <div class="flex flex-col flex-1 overflow-hidden">
+
+          <!-- Competition header -->
+          <div class="shrink-0 px-6 py-4 flex items-center gap-4"
+               style="background:#ffffff; border-bottom:1px solid #e2e8f0;">
+            <div>
+              <div class="font-black text-2xl leading-tight" style="color:#0f172a;" x-text="selected"></div>
+            </div>
+            <div class="ml-auto flex items-center gap-3">
+              <span x-show="selected === activeCompetition"
+                    class="text-xs font-black px-2.5 py-1 rounded-full"
+                    style="background:#dcfce7; color:#166534;">
+                ✓ ACTIVE
+              </span>
+              <button x-show="selected !== activeCompetition"
+                      @click="activateComp(selected)"
+                      class="px-4 py-2 rounded-lg text-sm font-bold transition-colors"
+                      style="background:#f0fdf4; color:#16a34a; border:1px solid #bbf7d0;"
+                      onmouseover="this.style.background='#dcfce7'"
+                      onmouseout="this.style.background='#f0fdf4'">
+                Activate
+              </button>
+              <button x-show="selected !== activeCompetition"
+                      @click="deleteComp(selected)"
+                      class="px-3 py-2 rounded-lg text-sm font-bold transition-colors"
+                      style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca;"
+                      onmouseover="this.style.background='#fee2e2'"
+                      onmouseout="this.style.background='#fef2f2'">
+                Delete
+              </button>
+            </div>
+          </div>
+
+          <!-- Scrollable content -->
+          <div class="flex-1 overflow-y-auto">
+            <div class="max-w-3xl mx-auto px-6 py-6 flex flex-col gap-8">
+
+              <!-- ── Tasks ──────────────────────────────────────────── -->
+              <section>
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="text-sm font-black uppercase tracking-widest" style="color:#94a3b8;">Tasks</h2>
+                  <button @click="openAddBtn()"
+                          class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors"
+                          style="background:#FBBF24; color:#1c1917;"
+                          onmouseover="this.style.background='#F59E0B'"
+                          onmouseout="this.style.background='#FBBF24'">
+                    + Add Task
+                  </button>
+                </div>
+                <div class="rounded-xl overflow-hidden"
+                     style="background:#ffffff; border:1px solid #e2e8f0; box-shadow:0 1px 3px rgba(15,23,42,0.06);">
+                  <div x-show="config.measurement_buttons.length === 0"
+                       class="px-4 py-8 text-center text-sm font-medium" style="color:#cbd5e1;">
+                    No tasks defined
+                  </div>
+                  <table class="w-full text-sm" x-show="config.measurement_buttons.length > 0">
+                    <thead>
+                      <tr style="border-bottom:2px solid #e2e8f0;">
+                        <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-widest" style="color:#94a3b8;">ID</th>
+                        <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-widest" style="color:#94a3b8;">Label</th>
+                        <th class="px-4 py-3 text-right text-xs font-bold uppercase tracking-widest" style="color:#94a3b8;">Points</th>
+                        <th class="px-4 py-3"></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <template x-for="(btn, i) in config.measurement_buttons" :key="btn.id">
+                        <tr :style="i < config.measurement_buttons.length - 1 ? 'border-bottom:1px solid #f1f5f9;' : ''">
+                          <td class="px-4 py-3 font-black" style="color:#FBBF24;" x-text="btn.id"></td>
+                          <td class="px-4 py-3 font-semibold" style="color:#0f172a;" x-text="btn.label"></td>
+                          <td class="px-4 py-3 text-right font-bold tabular-nums" style="color:#64748b;" x-text="btn.points"></td>
+                          <td class="px-4 py-3">
+                            <div class="flex justify-end gap-2">
+                              <button @click="openEditBtn(btn)"
+                                      class="px-2 py-1 rounded-lg text-xs font-semibold transition-colors"
+                                      style="background:#f1f5f9; color:#475569; border:1px solid #e2e8f0;"
+                                      onmouseover="this.style.background='#e2e8f0'"
+                                      onmouseout="this.style.background='#f1f5f9'">
+                                Edit
+                              </button>
+                              <button @click="deleteBtn(btn.id)"
+                                      class="px-2 py-1 rounded-lg text-xs font-semibold transition-colors"
+                                      style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca;"
+                                      onmouseover="this.style.background='#fee2e2'"
+                                      onmouseout="this.style.background='#fef2f2'">
+                                Delete
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      </template>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <!-- ── Contestants ─────────────────────────────────────── -->
+              <section>
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="text-sm font-black uppercase tracking-widest" style="color:#94a3b8;">
+                    Contestants
+                    <span class="ml-2 text-xs font-bold px-1.5 py-0.5 rounded-full"
+                          style="background:#f1f5f9; color:#94a3b8;"
+                          x-text="contestants.length"></span>
+                  </h2>
+                  <button @click="openAddContestant()"
+                          class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors"
+                          style="background:#FBBF24; color:#1c1917;"
+                          onmouseover="this.style.background='#F59E0B'"
+                          onmouseout="this.style.background='#FBBF24'">
+                    + Add Contestant
+                  </button>
+                </div>
+                <div class="rounded-xl overflow-hidden"
+                     style="background:#ffffff; border:1px solid #e2e8f0; box-shadow:0 1px 3px rgba(15,23,42,0.06);">
+                  <div x-show="contestants.length === 0"
+                       class="px-4 py-8 text-center text-sm font-medium" style="color:#cbd5e1;">
+                    No contestants
+                  </div>
+                  <table class="w-full text-sm" x-show="contestants.length > 0">
+                    <thead>
+                      <tr style="border-bottom:2px solid #e2e8f0;">
+                        <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-widest w-16" style="color:#94a3b8;">ID</th>
+                        <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-widest" style="color:#94a3b8;">Name</th>
+                        <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-widest" style="color:#94a3b8;">Club</th>
+                        <th class="px-4 py-3"></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <template x-for="(c, i) in contestants" :key="c.id">
+                        <tr :style="i < contestants.length - 1 ? 'border-bottom:1px solid #f1f5f9;' : ''">
+                          <td class="px-4 py-3 font-bold tabular-nums" style="color:#94a3b8;" x-text="c.id"></td>
+                          <td class="px-4 py-3 font-semibold" style="color:#0f172a;" x-text="c.name"></td>
+                          <td class="px-4 py-3 font-medium" style="color:#64748b;" x-text="c.club ?? '—'"></td>
+                          <td class="px-4 py-3">
+                            <div class="flex justify-end gap-2">
+                              <button @click="openEditContestant(c)"
+                                      class="px-2 py-1 rounded-lg text-xs font-semibold transition-colors"
+                                      style="background:#f1f5f9; color:#475569; border:1px solid #e2e8f0;"
+                                      onmouseover="this.style.background='#e2e8f0'"
+                                      onmouseout="this.style.background='#f1f5f9'">
+                                Edit
+                              </button>
+                              <button @click="deleteContestant(c.id)"
+                                      class="px-2 py-1 rounded-lg text-xs font-semibold transition-colors"
+                                      style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca;"
+                                      onmouseover="this.style.background='#fee2e2'"
+                                      onmouseout="this.style.background='#fef2f2'">
+                                Delete
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      </template>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- ── Task modal ──────────────────────────────────────────────────── -->
+  <div x-show="btnModal.open" x-transition.opacity
+       class="fixed inset-0 flex items-center justify-center z-50 p-4"
+       style="background:rgba(15,23,42,0.4);"
+       @click.self="btnModal.open = false">
+    <div class="rounded-2xl p-6 w-full max-w-sm"
+         style="background:#ffffff; box-shadow:0 20px 60px rgba(15,23,42,0.15);"
+         @click.stop>
+      <h3 class="text-xl font-black mb-5" style="color:#0f172a;"
+          x-text="btnModal.isNew ? 'Add Task' : 'Edit Task'"></h3>
+      <div class="flex flex-col gap-4">
+        <div>
+          <label class="text-xs font-bold tracking-widest uppercase block mb-1.5" style="color:#94a3b8;">ID</label>
+          <input x-model="btnModal.id" type="text" placeholder="e.g. 1, F, sprint"
+                 :disabled="!btnModal.isNew"
+                 class="w-full rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                 style="background:#f8fafc; border:1.5px solid #e2e8f0; color:#0f172a;">
+        </div>
+        <div>
+          <label class="text-xs font-bold tracking-widest uppercase block mb-1.5" style="color:#94a3b8;">Label</label>
+          <input x-model="btnModal.label" type="text" placeholder="e.g. Task 1"
+                 class="w-full rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                 style="background:#f8fafc; border:1.5px solid #e2e8f0; color:#0f172a;">
+        </div>
+        <div>
+          <label class="text-xs font-bold tracking-widest uppercase block mb-1.5" style="color:#94a3b8;">Points</label>
+          <input x-model="btnModal.points" type="number" step="0.5" min="0"
+                 class="w-full rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                 style="background:#f8fafc; border:1.5px solid #e2e8f0; color:#0f172a;">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 mt-6">
+        <button @click="saveBtnModal()"
+                :disabled="!btnModal.id.trim() || !btnModal.label.trim()"
+                class="rounded-xl py-3 font-bold text-sm transition-colors"
+                :style="btnModal.id.trim() && btnModal.label.trim()
+                  ? 'background:#FBBF24; color:#1c1917;'
+                  : 'background:#f1f5f9; color:#cbd5e1; cursor:not-allowed;'"
+                x-text="btnModal.isNew ? 'Add' : 'Save'">
+        </button>
+        <button @click="btnModal.open = false"
+                class="rounded-xl py-3 font-bold text-sm"
+                style="background:#f1f5f9; color:#64748b; border:1px solid #e2e8f0;">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Contestant modal ────────────────────────────────────────────── -->
+  <div x-show="contestantModal.open" x-transition.opacity
+       class="fixed inset-0 flex items-center justify-center z-50 p-4"
+       style="background:rgba(15,23,42,0.4);"
+       @click.self="contestantModal.open = false">
+    <div class="rounded-2xl p-6 w-full max-w-sm"
+         style="background:#ffffff; box-shadow:0 20px 60px rgba(15,23,42,0.15);"
+         @click.stop>
+      <h3 class="text-xl font-black mb-5" style="color:#0f172a;"
+          x-text="contestantModal.isNew ? 'Add Contestant' : 'Edit Contestant'"></h3>
+      <div class="flex flex-col gap-4">
+        <div>
+          <label class="text-xs font-bold tracking-widest uppercase block mb-1.5" style="color:#94a3b8;">ID</label>
+          <input x-model="contestantModal.id" type="text" placeholder="e.g. 1, 42"
+                 :disabled="!contestantModal.isNew"
+                 class="w-full rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                 style="background:#f8fafc; border:1.5px solid #e2e8f0; color:#0f172a;">
+        </div>
+        <div>
+          <label class="text-xs font-bold tracking-widest uppercase block mb-1.5" style="color:#94a3b8;">Name</label>
+          <input x-model="contestantModal.name" type="text" placeholder="Full name"
+                 class="w-full rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                 style="background:#f8fafc; border:1.5px solid #e2e8f0; color:#0f172a;">
+        </div>
+        <div>
+          <label class="text-xs font-bold tracking-widest uppercase block mb-1.5" style="color:#94a3b8;">Club <span style="color:#cbd5e1; font-weight:500;">(optional)</span></label>
+          <input x-model="contestantModal.club" type="text" placeholder="Club or team"
+                 class="w-full rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                 style="background:#f8fafc; border:1.5px solid #e2e8f0; color:#0f172a;">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 mt-6">
+        <button @click="saveContestantModal()"
+                :disabled="!contestantModal.id.trim() || !contestantModal.name.trim()"
+                class="rounded-xl py-3 font-bold text-sm transition-colors"
+                :style="contestantModal.id.trim() && contestantModal.name.trim()
+                  ? 'background:#FBBF24; color:#1c1917;'
+                  : 'background:#f1f5f9; color:#cbd5e1; cursor:not-allowed;'"
+                x-text="contestantModal.isNew ? 'Add' : 'Save'">
+        </button>
+        <button @click="contestantModal.open = false"
+                class="rounded-xl py-3 font-bold text-sm"
+                style="background:#f1f5f9; color:#64748b; border:1px solid #e2e8f0;">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+<script>
+function competitionsApp() {
+  return {
+    competitions: [],
+    activeCompetition: '',
+    selected: null,
+    config: { measurement_buttons: [] },
+    contestants: [],
+    showNewComp: false,
+    newCompName: '',
+    createError: '',
+    btnModal: { open: false, isNew: true, id: '', label: '', points: 0 },
+    contestantModal: { open: false, isNew: true, id: '', name: '', club: '' },
+
+    async init() {
+      const res = await fetch('/api/competitions');
+      const data = await res.json();
+      this.competitions = data.competitions ?? [];
+      this.activeCompetition = data.active ?? '';
+      if (this.activeCompetition && this.competitions.includes(this.activeCompetition))
+        await this.selectComp(this.activeCompetition);
+    },
+
+    async selectComp(name) {
+      this.selected = name;
+      const [cfgRes, cRes] = await Promise.all([
+        fetch(`/api/competitions/${encodeURIComponent(name)}/config`),
+        fetch(`/api/competitions/${encodeURIComponent(name)}/contestants`),
+      ]);
+      this.config = await cfgRes.json();
+      this.contestants = await cRes.json();
+    },
+
+    async createCompetition() {
+      const name = this.newCompName.trim();
+      if (!name) return;
+      this.createError = '';
+      const res = await fetch('/api/competitions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name }),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        this.createError = err.detail ?? 'Error';
+        return;
+      }
+      this.competitions = [...this.competitions, name].sort();
+      this.showNewComp = false;
+      this.newCompName = '';
+      await this.selectComp(name);
+    },
+
+    async activateComp(name) {
+      await fetch(`/api/competitions/${encodeURIComponent(name)}/activate`, { method: 'POST' });
+      this.activeCompetition = name;
+    },
+
+    async deleteComp(name) {
+      if (!confirm(`Delete competition "${name}"? This cannot be undone.`)) return;
+      const res = await fetch(`/api/competitions/${encodeURIComponent(name)}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.detail ?? 'Cannot delete');
+        return;
+      }
+      this.competitions = this.competitions.filter(c => c !== name);
+      this.selected = null;
+    },
+
+    // ── Tasks ────────────────────────────────────────────────────────
+
+    openAddBtn() {
+      this.btnModal = { open: true, isNew: true, id: '', label: '', points: 0 };
+    },
+
+    openEditBtn(btn) {
+      this.btnModal = { open: true, isNew: false, id: btn.id, label: btn.label, points: btn.points ?? 0 };
+    },
+
+    async saveBtnModal() {
+      const { isNew, id, label, points } = this.btnModal;
+      if (!id.trim() || !label.trim()) return;
+      if (isNew) {
+        if (this.config.measurement_buttons.find(b => b.id === id.trim())) {
+          alert('A task with this ID already exists.');
+          return;
+        }
+        this.config.measurement_buttons = [
+          ...this.config.measurement_buttons,
+          { id: id.trim(), label: label.trim(), points: parseFloat(points) || 0 },
+        ];
+      } else {
+        this.config.measurement_buttons = this.config.measurement_buttons.map(b =>
+          b.id === id ? { ...b, label: label.trim(), points: parseFloat(points) || 0 } : b
+        );
+      }
+      await this.saveConfig();
+      this.btnModal.open = false;
+    },
+
+    async deleteBtn(id) {
+      this.config.measurement_buttons = this.config.measurement_buttons.filter(b => b.id !== id);
+      await this.saveConfig();
+    },
+
+    async saveConfig() {
+      await fetch(`/api/competitions/${encodeURIComponent(this.selected)}/config`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(this.config),
+      });
+    },
+
+    // ── Contestants ──────────────────────────────────────────────────
+
+    openAddContestant() {
+      const nextId = String(Math.max(0, ...this.contestants.map(c => parseInt(c.id) || 0)) + 1);
+      this.contestantModal = { open: true, isNew: true, id: nextId, name: '', club: '' };
+    },
+
+    openEditContestant(c) {
+      this.contestantModal = { open: true, isNew: false, id: c.id, name: c.name, club: c.club ?? '' };
+    },
+
+    async saveContestantModal() {
+      const { isNew, id, name, club } = this.contestantModal;
+      if (!id.trim() || !name.trim()) return;
+      if (isNew) {
+        if (this.contestants.find(c => c.id === id.trim())) {
+          alert('A contestant with this ID already exists.');
+          return;
+        }
+        this.contestants = [...this.contestants, { id: id.trim(), name: name.trim(), club: club.trim() }];
+      } else {
+        this.contestants = this.contestants.map(c =>
+          c.id === id ? { ...c, name: name.trim(), club: club.trim() } : c
+        );
+      }
+      await this.saveContestants();
+      this.contestantModal.open = false;
+    },
+
+    async deleteContestant(id) {
+      this.contestants = this.contestants.filter(c => c.id !== id);
+      await this.saveContestants();
+    },
+
+    async saveContestants() {
+      await fetch(`/api/competitions/${encodeURIComponent(this.selected)}/contestants`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(this.contestants),
+      });
+    },
+  };
+}
+</script>
+</body>
+</html>
